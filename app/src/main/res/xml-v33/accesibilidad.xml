@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Sin eventos ni canRetrieveWindowContent: la app no puede leer la pantalla. -->
+<accessibility-service xmlns:android="http://schemas.android.com/apk/res/android"
+    android:accessibilityFeedbackType="feedbackGeneric"
+    android:accessibilityFlags="flagInputMethodEditor"
+    android:canRetrieveWindowContent="false"
+    android:description="@string/descripcion"
+    android:settingsActivity="dev.jpsala.fixvox.Ajustes" />

@@ -1,0 +1,292 @@
+package dev.jpsala.fixvox
+
+import android.Manifest
+import android.annotation.TargetApi
+import android.accessibilityservice.AccessibilityService
+import android.accessibilityservice.InputMethod
+import android.content.BroadcastReceiver
+import android.content.ClipData
+import android.content.ClipboardManager
+import android.content.Context
+import android.content.Intent
+import android.content.IntentFilter
+import android.content.pm.PackageManager
+import android.content.res.Configuration
+import android.media.MediaRecorder
+import android.os.Build
+import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
+import android.os.SystemClock
+import android.text.InputType
+import android.util.Log
+import android.view.accessibility.AccessibilityEvent
+import android.view.accessibility.AccessibilityNodeInfo
+import android.view.inputmethod.EditorInfo
+import android.widget.Toast
+import java.io.File
+import kotlin.concurrent.thread
+
+/** Tocar, hablar, tocar: el texto va al campo activo. Todo el estado vive acá, en el hilo principal. */
+class Dictado : AccessibilityService() {
+    private val hilo = Handler(Looper.getMainLooper())
+    private var burbuja: Burbuja? = null
+    private var estado = Estado.LISTO
+    private var grabador: MediaRecorder? = null
+    private var pedido: Groq? = null
+    private var inicio = 0L
+    private var pico = 0
+    private var tocado: AccessibilityNodeInfo? = null
+
+    /** Se graba en uno y se pasa al otro al terminar: el pendiente siempre es un audio completo. */
+    private val grabando by lazy { File(filesDir, "grabando.m4a") }
+    private val pendiente by lazy { File(filesDir, "pendiente.m4a") }
+
+    @TargetApi(33)
+    override fun onCreateInputMethod() = object : InputMethod(this) {
+        override fun onStartInput(attribute: EditorInfo, restarting: Boolean) = revisarCampo()
+        override fun onFinishInput() = revisarCampo()
+    }
+
+    private val alApagar = object : BroadcastReceiver() {
+        override fun onReceive(c: Context, i: Intent) { if (estado == Estado.GRABANDO) terminar() }
+    }
+
+    override fun onServiceConnected() {
+        burbuja = Burbuja(this, ::tocar, ::cerrar)
+        registerReceiver(alApagar, IntentFilter(Intent.ACTION_SCREEN_OFF))
+        cambiar(if (pendiente.exists()) Estado.FALLO else Estado.LISTO)
+    }
+
+    override fun onDestroy() {
+        hilo.removeCallbacksAndMessages(null)
+        if (burbuja != null) unregisterReceiver(alApagar)
+        soltarGrabador()
+        pedido?.cancelar()
+        burbuja?.visible(false)
+        burbuja = null
+        super.onDestroy()
+    }
+
+    /** Sólo llegan en Android 12. */
+    override fun onAccessibilityEvent(event: AccessibilityEvent) {
+        event.source?.takeIf { it.isEditable }?.let { tocado = it }
+        revisarCampo()
+    }
+    override fun onInterrupt() = Unit
+    override fun onConfigurationChanged(nueva: Configuration) { burbuja?.reubicar() }
+
+    private fun tocar() {
+        when (estado) {
+            Estado.LISTO -> grabar()
+            Estado.GRABANDO -> terminar()
+            Estado.FALLO -> transcribir()
+            Estado.TRANSCRIBIENDO -> Unit
+        }
+    }
+
+    private fun cerrar() {
+        pedido?.cancelar()
+        pedido = null
+        soltarGrabador()
+        grabando.delete()
+        pendiente.delete()
+        cambiar(Estado.LISTO)
+    }
+
+    private fun grabar() {
+        if (Clave.leer(this) == null || checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
+            startActivity(Intent(this, Ajustes::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+            return
+        }
+        val g = MediaRecorder(this)
+        grabador = g
+        try {
+            g.setAudioSource(MediaRecorder.AudioSource.VOICE_RECOGNITION)
+            g.setOutputFormat(MediaRecorder.OutputFormat.MPEG_4)
+            g.setAudioEncoder(MediaRecorder.AudioEncoder.AAC)
+            g.setAudioChannels(1)
+            g.setAudioSamplingRate(16_000)
+            g.setAudioEncodingBitRate(48_000)
+            g.setMaxFileSize(24_000_000) // Groq acepta hasta 25 MB: más de una hora.
+            g.setOutputFile(grabando)
+            g.setOnInfoListener { _, que, _ ->
+                if (que == MediaRecorder.MEDIA_RECORDER_INFO_MAX_FILESIZE_REACHED && estado == Estado.GRABANDO) terminar()
+            }
+            g.prepare()
+            g.start()
+        } catch (_: Exception) {
+            soltarGrabador()
+            avisar("No se pudo usar el micrófono")
+            return
+        }
+        inicio = SystemClock.elapsedRealtime()
+        pico = 0
+        cambiar(Estado.GRABANDO)
+        hilo.post(reloj)
+    }
+
+    private val reloj = object : Runnable {
+        override fun run() {
+            pico = maxOf(pico, grabador?.maxAmplitude ?: return)
+            burbuja?.segundos(((SystemClock.elapsedRealtime() - inicio) / 1000).toInt())
+            hilo.postDelayed(this, 250)
+        }
+    }
+
+    private fun terminar() {
+        pico = maxOf(pico, grabador?.maxAmplitude ?: 0)
+        val completo = runCatching { grabador?.stop() }.isSuccess // Falla si se tocó dos veces enseguida.
+        soltarGrabador()
+        if (!completo || !grabando.renameTo(pendiente)) {
+            grabando.delete()
+            cambiar(Estado.LISTO)
+            avisar("Fue muy corto")
+        } else if (pico < SILENCIO) {
+            // Whisper inventa frases con el silencio. Queda guardado por si igual se quiere probar.
+            fallar("No se escuchó nada")
+        } else {
+            transcribir()
+        }
+    }
+
+    private fun transcribir() {
+        val clave = Clave.leer(this) ?: return fallar("Falta la clave de Groq")
+        val este = Groq(clave)
+        pedido = este
+        cambiar(Estado.TRANSCRIBIENDO)
+        val desde = SystemClock.elapsedRealtime()
+        thread {
+            val resultado = runCatching { este.transcribir(pendiente) }
+            hilo.post {
+                if (pedido !== este) return@post // Cancelado.
+                pedido = null
+                Log.i("Fixvox", "Groq: ${SystemClock.elapsedRealtime() - desde} ms, pico $pico")
+                resultado.fold(::entregar) { fallar(if (it is Groq.Falla) it.message!! else "No se pudo transcribir") }
+            }
+        }
+    }
+
+    private fun entregar(texto: String) {
+        if (texto.isEmpty()) return fallar("No se entendió nada")
+        val escribir = if (!enCampo()) null else if (DIRECTO) porConexion(texto) else porPegado(texto)
+        thread {
+            val entro = escribir != null && runCatching(escribir).getOrDefault(false)
+            hilo.post {
+                if (!entro) {
+                    copiar(texto)
+                    avisar(if (escribir == null) "Texto copiado: pegalo donde quieras" else "Si no apareció, pegalo: está copiado")
+                }
+                pendiente.delete()
+                cambiar(Estado.LISTO)
+            }
+        }
+    }
+
+    private fun copiar(texto: String) =
+        getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newPlainText("Dictado", texto))
+
+    /** Android 13+: escribe como un teclado. No hay respuesta de si la app lo aceptó: se mira si quedó antes del cursor. */
+    @TargetApi(33)
+    private fun porConexion(texto: String): (() -> Boolean)? {
+        val conexion = inputMethod?.currentInputConnection ?: return null
+        return {
+            conexion.commitText(separar(conexion.getSurroundingText(1, 0, 0)?.text, texto), 1, null)
+            quedo(texto) { conexion.getSurroundingText(COLA + 10, 0, 0)?.text }
+        }
+    }
+
+    /** Android 12: pega en el cursor. Reemplazar todo el texto del campo evitaría el portapapeles, pero rompe editores ricos. */
+    private fun porPegado(texto: String): (() -> Boolean)? {
+        val campo = campoActivo() ?: return null
+        val antes = if (campo.isShowingHintText) null else campo.text?.take(maxOf(campo.textSelectionStart, 0))
+        copiar(separar(antes, texto))
+        val previo = campo.text?.toString().orEmpty()
+        fun entro() = quedo(texto) { campo.refresh(); campo.text?.takeIf { it.toString() != previo } }
+        return {
+            // Hay versiones de Chrome que aceptan pegar y no pegan nada. Con el campo vacío se puede poner el texto sin pisar nada.
+            campo.performAction(AccessibilityNodeInfo.ACTION_PASTE) && entro() ||
+                antes.isNullOrBlank() && (previo.isBlank() || campo.isShowingHintText) && ponerTodo(campo, texto) && entro()
+        }
+    }
+
+    private fun ponerTodo(campo: AccessibilityNodeInfo, texto: String): Boolean {
+        val dato = Bundle().apply { putCharSequence(AccessibilityNodeInfo.ACTION_ARGUMENT_SET_TEXT_CHARSEQUENCE, texto) }
+        if (!campo.performAction(AccessibilityNodeInfo.ACTION_SET_TEXT, dato)) return false
+        campo.performAction(
+            AccessibilityNodeInfo.ACTION_SET_SELECTION,
+            Bundle().apply {
+                putInt(AccessibilityNodeInfo.ACTION_ARGUMENT_SELECTION_START_INT, texto.length)
+                putInt(AccessibilityNodeInfo.ACTION_ARGUMENT_SELECTION_END_INT, texto.length)
+            },
+        )
+        return true
+    }
+
+    private fun separar(antes: CharSequence?, texto: String) =
+        if (antes.isNullOrEmpty() || antes.last().isWhitespace()) texto else " $texto"
+
+    private fun quedo(texto: String, leer: () -> CharSequence?): Boolean = (1..5).any {
+        Thread.sleep(150)
+        leer()?.contains(texto.takeLast(COLA)) == true
+    }
+
+    private fun fallar(motivo: String) {
+        Log.w("Fixvox", "$motivo (pico $pico)") // Nunca el texto ni la clave.
+        cambiar(Estado.FALLO)
+        avisar("$motivo. El audio está guardado")
+    }
+
+    private fun cambiar(nuevo: Estado) {
+        estado = nuevo
+        burbuja?.mostrar(nuevo)
+        revisarCampo()
+    }
+
+    /** Se ve en un campo de texto, o en cualquier lado mientras haya algo en curso. */
+    private fun revisarCampo() {
+        hilo.removeCallbacks(ajustarVista)
+        hilo.postDelayed(ajustarVista, 200) // Al pasar de un campo a otro se cierra y se abre: no parpadear.
+    }
+
+    private val ajustarVista = Runnable {
+        burbuja?.visible(estado == Estado.GRABANDO || estado == Estado.TRANSCRIBIENDO || enCampo())
+    }
+
+    /** En Chrome el foco que informa Android es su contenedor: ahí vale el último campo que avisó, si sigue activo. */
+    private fun campoActivo(): AccessibilityNodeInfo? {
+        val foco = findFocus(AccessibilityNodeInfo.FOCUS_INPUT) ?: return null
+        val campo = if (foco.isEditable) foco else tocado?.takeIf { it.refresh() && it.isFocused && it.isEditable && it.windowId == foco.windowId }
+        return campo?.takeIf { !it.isPassword }
+    }
+
+    private fun enCampo() = if (DIRECTO) hayEntrada() else campoActivo() != null
+
+    @TargetApi(33)
+    private fun hayEntrada(): Boolean {
+        val entrada = inputMethod?.takeIf { it.currentInputStarted } ?: return false
+        val tipo = entrada.currentInputEditorInfo?.inputType ?: return false
+        if (tipo == InputType.TYPE_NULL) return false
+        val variante = tipo and InputType.TYPE_MASK_VARIATION
+        return when (tipo and InputType.TYPE_MASK_CLASS) {
+            InputType.TYPE_CLASS_TEXT -> variante != InputType.TYPE_TEXT_VARIATION_PASSWORD &&
+                variante != InputType.TYPE_TEXT_VARIATION_WEB_PASSWORD && variante != InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD
+            InputType.TYPE_CLASS_NUMBER -> variante != InputType.TYPE_NUMBER_VARIATION_PASSWORD
+            else -> true
+        }
+    }
+
+    private fun soltarGrabador() {
+        hilo.removeCallbacks(reloj)
+        grabador?.release()
+        grabador = null
+    }
+
+    private fun avisar(texto: String) = Toast.makeText(this, texto, Toast.LENGTH_LONG).show()
+
+    private companion object {
+        const val SILENCIO = 300 // De 32767.
+        const val COLA = 20
+        val DIRECTO = Build.VERSION.SDK_INT >= 33
+    }
+}
