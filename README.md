@@ -31,6 +31,7 @@ Para actualizar, bajá la versión nueva e instalala encima: se conservan la cla
 
 ### Si algo no anda
 
+- **«App blocked to protect your device» (Play Protect):** en algunos teléfonos Google bloquea toda app que pida accesibilidad si se instala desde el navegador, un mensaje o el administrador de archivos. [Es una regla por origen y permiso](https://developers.google.com/android/play-protect/warning-dev-guidance), no un virus detectado. Se puede instalar desde una computadora, con la depuración USB activada: `adb install -r Fixvox.apk`.
 - **Android no deja activar la accesibilidad («ajuste restringido»):** en Android 13 o más nuevo, abrí la información de la app, tocá ⋮ y **Permitir ajustes restringidos**.
 - **El micrófono deja de aparecer:** algunos teléfonos, como los Xiaomi, cierran apps para ahorrar batería. En la información de la app elegí batería **Sin restricciones** y activá **Inicio automático**.
 - **Una app de banco se queja:** algunas no aceptan ningún servicio de accesibilidad activo. Desactivalo mientras la usás.

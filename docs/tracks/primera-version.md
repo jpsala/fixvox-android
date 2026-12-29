@@ -16,4 +16,6 @@ next: "Usarla y anotar casos reales; no agregar funciones por adelantado."
 
 **Verificado:** en emuladores Android 12 y 15, con Groq simulado, error y reintento, cancelar grabando y transcribiendo, salir de la app, pantalla apagada y contraseña; sólo en Android 15, sin conexión, silencio, reinicio con audio pendiente, girar y Groq real. En un teléfono con Android 12, uso real confirmado por su dueño.
 
+**Distribución, abierto:** Play Protect bloqueó la 0.3.0 bajada de GitHub con Chrome en un Android 12, por origen más accesibilidad. Por USB la 0.2.0 había entrado. Opciones: apelar ante Google (gratis, sin garantía) o prueba interna de Google Play.
+
 **Sin explicar:** un primer pedido a Groq falló una vez y anduvo al reintentar. El motivo y la demora quedan en `adb logcat -s Fixvox`, sin texto ni clave.
