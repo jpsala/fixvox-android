@@ -1,0 +1,105 @@
+{
+  "repo": {
+    "name": {
+      "en-US": "Apps de jpsala"
+    },
+    "description": {
+      "en-US": "Fixvox para Android, un micrófono flotante para dictar en cualquier app."
+    },
+    "icon": {
+      "en-US": {
+        "name": "/icons/icono.png",
+        "sha256": "a98213abcca16b950ed94618d16cc365509ef869c5895b5347791d46e721e7a3",
+        "size": 5805
+      }
+    },
+    "address": "https://jpsala.github.io/fixvox-android/fdroid/repo",
+    "timestamp": 1798586401000,
+    "categories": {
+      "Writing": {
+        "name": {
+          "en-US": "Writing"
+        }
+      }
+    }
+  },
+  "packages": {
+    "dev.jpsala.fixvox.android": {
+      "metadata": {
+        "added": 1798586401000,
+        "categories": [
+          "Writing"
+        ],
+        "issueTracker": "https://github.com/jpsala/fixvox-android/issues",
+        "lastUpdated": 1798586401000,
+        "license": "MIT",
+        "sourceCode": "https://github.com/jpsala/fixvox-android",
+        "screenshots": {
+          "phone": {
+            "en-US": [
+              {
+                "name": "/dev.jpsala.fixvox.android/en-US/phoneScreenshots/1.png",
+                "sha256": "5b1668e2190bfbc3bffba620d3914211e0c2d8e1649d5904230afe74d0293304",
+                "size": 73636
+              }
+            ]
+          }
+        },
+        "authorName": "jpsala",
+        "name": {
+          "en-US": "Fixvox"
+        },
+        "summary": {
+          "en-US": "Dictar en cualquier app sin cambiar de teclado"
+        },
+        "description": {
+          "en-US": "Un micrófono flotante para dictar en cualquier app. Tocás, hablás, tocás de nuevo, y el texto aparece donde estabas escribiendo.\n\nNecesita una clave de Groq propia. El audio va del teléfono a Groq para transcribirlo. Usa accesibilidad para mostrar el micrófono y escribir en el campo activo."
+        },
+        "icon": {
+          "en-US": {
+            "name": "/dev.jpsala.fixvox.android/en-US/icon_qYITq8yha5UO2UYY0WzDZVCe-GnFiVtTR3kdRuch56M=.png",
+            "sha256": "a98213abcca16b950ed94618d16cc365509ef869c5895b5347791d46e721e7a3",
+            "size": 5805
+          }
+        },
+        "preferredSigner": "9584856daffebbd8ecbe9bcb1b12b4e19efb23d1f9954e3babb17d6f91d4a4c7"
+      },
+      "versions": {
+        "e3082a270b426005518ab947d25e65da9dc4213ae2f908463bf49cb400de2c06": {
+          "added": 1798586401000,
+          "file": {
+            "name": "/fixvox-3.apk",
+            "sha256": "e3082a270b426005518ab947d25e65da9dc4213ae2f908463bf49cb400de2c06",
+            "size": 2144230
+          },
+          "manifest": {
+            "versionName": "0.3.0",
+            "versionCode": 3,
+            "usesSdk": {
+              "minSdkVersion": 31,
+              "targetSdkVersion": 36
+            },
+            "signer": {
+              "sha256": [
+                "9584856daffebbd8ecbe9bcb1b12b4e19efb23d1f9954e3babb17d6f91d4a4c7"
+              ]
+            },
+            "usesPermission": [
+              {
+                "name": "android.permission.INTERNET"
+              },
+              {
+                "name": "android.permission.RECORD_AUDIO"
+              }
+            ]
+          },
+          "antiFeatures": {
+            "NonFreeNet": {
+              "es": "Transcribe con Groq, usando tu propia clave."
+            }
+          }
+        }
+      }
+    }
+  }
+}

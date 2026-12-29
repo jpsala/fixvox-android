@@ -1,0 +1,74 @@
+{
+  "repo": {
+    "timestamp": 1798586401000,
+    "version": 20002,
+    "name": "Apps de jpsala",
+    "icon": "icono.png",
+    "address": "https://jpsala.github.io/fixvox-android/fdroid/repo",
+    "description": "Fixvox para Android, un micr\u00f3fono flotante para dictar en cualquier app."
+  },
+  "requests": {
+    "install": [],
+    "uninstall": []
+  },
+  "apps": [
+    {
+      "allowedAPKSigningKeys": [
+        "9584856daffebbd8ecbe9bcb1b12b4e19efb23d1f9954e3babb17d6f91d4a4c7"
+      ],
+      "antiFeatures": [
+        "NonFreeNet"
+      ],
+      "authorName": "jpsala",
+      "categories": [
+        "Writing"
+      ],
+      "suggestedVersionCode": "3",
+      "description": "Un micr\u00f3fono flotante para dictar en cualquier app. Toc\u00e1s, habl\u00e1s, toc\u00e1s de nuevo, y el texto aparece donde estabas escribiendo.\n\nNecesita una clave de Groq propia. El audio va del tel\u00e9fono a Groq para transcribirlo. Usa accesibilidad para mostrar el micr\u00f3fono y escribir en el campo activo.",
+      "issueTracker": "https://github.com/jpsala/fixvox-android/issues",
+      "license": "MIT",
+      "name": "Fixvox",
+      "sourceCode": "https://github.com/jpsala/fixvox-android",
+      "summary": "Dictar en cualquier app sin cambiar de teclado",
+      "added": 1798586401000,
+      "packageName": "dev.jpsala.fixvox.android",
+      "lastUpdated": 1798586401000,
+      "localized": {
+        "en-US": {
+          "icon": "icon_qYITq8yha5UO2UYY0WzDZVCe-GnFiVtTR3kdRuch56M=.png",
+          "phoneScreenshots": [
+            "1.png"
+          ]
+        }
+      }
+    }
+  ],
+  "packages": {
+    "dev.jpsala.fixvox.android": [
+      {
+        "added": 1798586401000,
+        "apkName": "fixvox-3.apk",
+        "hash": "e3082a270b426005518ab947d25e65da9dc4213ae2f908463bf49cb400de2c06",
+        "hashType": "sha256",
+        "minSdkVersion": 31,
+        "packageName": "dev.jpsala.fixvox.android",
+        "sig": "8136136502860090ef1866a55a296c56",
+        "signer": "9584856daffebbd8ecbe9bcb1b12b4e19efb23d1f9954e3babb17d6f91d4a4c7",
+        "size": 2144230,
+        "targetSdkVersion": 36,
+        "uses-permission": [
+          [
+            "android.permission.INTERNET",
+            null
+          ],
+          [
+            "android.permission.RECORD_AUDIO",
+            null
+          ]
+        ],
+        "versionCode": 3,
+        "versionName": "0.3.0"
+      }
+    ]
+  }
+}
