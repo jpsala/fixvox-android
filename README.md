@@ -2,9 +2,9 @@
 
 Un micrófono flotante para dictar en cualquier app, **sin cambiar de teclado**. Tocás, hablás, tocás de nuevo, y el texto aparece donde estabas escribiendo.
 
-### [⬇ Descargar la última versión](https://github.com/jpsala/fixvox-android/releases/latest/download/Fixvox.apk)
+### [⬇ Instalar con F-Droid](https://jpsala.github.io/fixvox-android/)
 
-Android 12 o más nuevo · [instalar con F-Droid](https://jpsala.github.io/fixvox-android/) · [todas las versiones](https://github.com/jpsala/fixvox-android/releases)
+Android 12 o más nuevo · [descargar el APK](https://github.com/jpsala/fixvox-android/releases/latest/download/Fixvox.apk) · [todas las versiones](https://github.com/jpsala/fixvox-android/releases)
 
 ![En reposo, grabando y con el texto ya escrito](docs/img/dictado.png)
 
@@ -20,18 +20,18 @@ Es simple a propósito: transcribe en español y no corrige ni reescribe lo que 
 
 ## Instalar
 
-1. Abrí el enlace de descarga en el teléfono y tocá el archivo. Android va a pedirte permiso para instalar desde el navegador.
+1. Instalá [F-Droid](https://f-droid.org) y abrí [esta página](https://jpsala.github.io/fixvox-android/) en el teléfono. Tocá **Agregar el repositorio**, confirmá en F-Droid y después buscá **Fixvox**.
 2. Abrí **Fixvox** y seguí los tres pasos:
    - **Clave de Groq.** Creá una en [console.groq.com/keys](https://console.groq.com/keys), pegala y tocá **Guardar y comprobar**. La transcripción usa tu cuenta: Groq tiene un nivel gratuito con [límites](https://console.groq.com/docs/rate-limits).
    - **Micrófono.** Tocá **Permitir**.
    - **Accesibilidad.** Tocá **Activar** y elegí **Fixvox · dictado**.
 3. Tocá cualquier campo de texto y después el micrófono azul.
 
-Para actualizar, bajá la versión nueva e instalala encima: se conservan la clave y los ajustes.
+Las versiones nuevas aparecen en F-Droid. Al actualizar se conservan la clave y los ajustes.
 
 ### Si algo no anda
 
-- **«App blocked to protect your device» (Play Protect):** en algunos teléfonos Google bloquea toda app que pida accesibilidad si se instala desde el navegador, un mensaje o el administrador de archivos. [Es una regla por origen y permiso](https://developers.google.com/android/play-protect/warning-dev-guidance), no un virus detectado. Se puede instalar desde una computadora, con la depuración USB activada: `adb install -r Fixvox.apk`.
+- **«App blocked to protect your device» (Play Protect):** en algunos teléfonos Google bloquea toda app que pida accesibilidad si se instala desde el navegador, un mensaje o el administrador de archivos. [Es una regla por origen y permiso](https://developers.google.com/android/play-protect/warning-dev-guidance), no un virus detectado. Instalala con F-Droid o desde una computadora, con la depuración USB activada: `adb install -r Fixvox.apk`.
 - **Android no deja activar la accesibilidad («ajuste restringido»):** en Android 13 o más nuevo, abrí la información de la app, tocá ⋮ y **Permitir ajustes restringidos**.
 - **El micrófono deja de aparecer:** algunos teléfonos, como los Xiaomi, cierran apps para ahorrar batería. En la información de la app elegí batería **Sin restricciones** y activá **Inicio automático**.
 - **Una app de banco se queja:** algunas no aceptan ningún servicio de accesibilidad activo. Desactivalo mientras la usás.
