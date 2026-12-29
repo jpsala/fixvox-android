@@ -4,7 +4,7 @@ Un micrófono flotante para dictar en cualquier app, **sin cambiar de teclado**.
 
 ### [⬇ Descargar la última versión](https://github.com/jpsala/fixvox-android/releases/latest/download/Fixvox.apk)
 
-Android 12 o más nuevo · [todas las versiones](https://github.com/jpsala/fixvox-android/releases)
+Android 12 o más nuevo · [instalar con F-Droid](https://jpsala.github.io/fixvox-android/) · [todas las versiones](https://github.com/jpsala/fixvox-android/releases)
 
 ![En reposo, grabando y con el texto ya escrito](docs/img/dictado.png)
 
