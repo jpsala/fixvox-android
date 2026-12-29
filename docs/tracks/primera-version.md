@@ -16,6 +16,10 @@ next: "Usarla y anotar casos reales; no agregar funciones por adelantado."
 
 **Verificado:** en emuladores Android 12 y 15, con Groq simulado, error y reintento, cancelar grabando y transcribiendo, salir de la app, pantalla apagada y contraseña; sólo en Android 15, sin conexión, silencio, reinicio con audio pendiente, girar y Groq real. En un teléfono con Android 12, uso real confirmado por su dueño.
 
-**Distribución:** se recomienda el repositorio F-Droid propio, https://jpsala.github.io/fixvox-android/. Play Protect bloqueó el APK bajado con Chrome en un Android 12, por origen más accesibilidad; en ese mismo teléfono la instalación desde F-Droid funcionó, según su dueño. Falta comprobar una actualización por F-Droid y otros teléfonos. No está en el catálogo oficial de F-Droid.
+**Distribución:** se recomienda el repositorio F-Droid propio, https://jpsala.github.io/fixvox-android/. Play Protect bloqueó el APK bajado con Chrome en un Android 12, por origen más accesibilidad; en ese mismo teléfono la instalación desde F-Droid funcionó, según su dueño. Falta comprobar una actualización por F-Droid y otros teléfonos.
+
+**Catálogos (revisados el 29/12/2026), sin solicitud enviada:**
+- [F-Droid oficial](https://f-droid.org/docs/Inclusion_Policy/) pide seis meses de desarrollo público, o usuarios comprobados. El repo es público desde el 29/12/2026: por tiempo, desde el 29/06/2027. Antes de pedirlo, volver a leer la política, compilar con su receta y decir que el código se escribió con ayuda de IA.
+- [IzzyOnDroid](https://izzyondroid.org/docs/general/AppInclusionPolicy/) no acepta código generado con IA ni apps que dependan de esos servicios. No enviar ni ocultarlo.
 
 **Sin explicar:** un primer pedido a Groq falló una vez y anduvo al reintentar. El motivo y la demora quedan en `adb logcat -s Fixvox`, sin texto ni clave.
