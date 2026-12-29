@@ -23,4 +23,4 @@ App de dictado: un iconito flotante graba, transcribe con Groq y escribe en el c
 
 ## Publicar
 
-Subir `versionCode` y `versionName` en `app/build.gradle.kts`, commitear y ejecutar `./publicar.sh "Qué cambió"`. Exige la firma oficial, que vive fuera del repo, y comprueba la descarga pública.
+Subir `versionCode` y `versionName` en `app/build.gradle.kts`, commitear y ejecutar `./publicar.sh "Qué cambió"`. Exige la firma oficial, que vive fuera del repo, y comprueba la descarga pública. Después suma ese mismo APK al repositorio F-Droid (`fdroid/actualizar.sh`, rama `gh-pages`, necesita `fdroidserver`). El índice tiene su propia firma, también fuera del repo: si cambia, cada teléfono tiene que volver a agregar el repositorio. `./fdroid/actualizar.sh Fixvox.apk ensayo CARPETA` arma todo sin publicar.

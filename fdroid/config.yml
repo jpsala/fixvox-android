@@ -1,0 +1,6 @@
+# Lo secreto (firma del repositorio) lo agrega publicar.sh desde fuera del repo.
+repo_url: https://jpsala.github.io/fixvox-android/fdroid/repo
+repo_name: Apps de jpsala
+repo_description: Fixvox para Android, un micrófono flotante para dictar en cualquier app.
+archive_older: 0
+repo_keyalias: repo
