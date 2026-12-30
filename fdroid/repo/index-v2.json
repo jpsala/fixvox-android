@@ -14,7 +14,7 @@
       }
     },
     "address": "https://jpsala.github.io/fixvox-android/fdroid/repo",
-    "timestamp": 1798586401000,
+    "timestamp": 1798660560000,
     "categories": {
       "Writing": {
         "name": {
@@ -31,7 +31,7 @@
           "Writing"
         ],
         "issueTracker": "https://github.com/jpsala/fixvox-android/issues",
-        "lastUpdated": 1798586401000,
+        "lastUpdated": 1798660560000,
         "license": "MIT",
         "sourceCode": "https://github.com/jpsala/fixvox-android",
         "screenshots": {
@@ -65,6 +65,40 @@
         "preferredSigner": "9584856daffebbd8ecbe9bcb1b12b4e19efb23d1f9954e3babb17d6f91d4a4c7"
       },
       "versions": {
+        "15c284a53873449c86f7f6f5f7fadd6cacaf3a8bc1618740c0be0cc09bf501a3": {
+          "added": 1798660560000,
+          "file": {
+            "name": "/fixvox-4.apk",
+            "sha256": "15c284a53873449c86f7f6f5f7fadd6cacaf3a8bc1618740c0be0cc09bf501a3",
+            "size": 2148981
+          },
+          "manifest": {
+            "versionName": "0.4.0",
+            "versionCode": 4,
+            "usesSdk": {
+              "minSdkVersion": 31,
+              "targetSdkVersion": 36
+            },
+            "signer": {
+              "sha256": [
+                "9584856daffebbd8ecbe9bcb1b12b4e19efb23d1f9954e3babb17d6f91d4a4c7"
+              ]
+            },
+            "usesPermission": [
+              {
+                "name": "android.permission.INTERNET"
+              },
+              {
+                "name": "android.permission.RECORD_AUDIO"
+              }
+            ]
+          },
+          "antiFeatures": {
+            "NonFreeNet": {
+              "es": "Transcribe con Groq, usando tu propia clave."
+            }
+          }
+        },
         "e3082a270b426005518ab947d25e65da9dc4213ae2f908463bf49cb400de2c06": {
           "added": 1798586401000,
           "file": {
