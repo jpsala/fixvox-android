@@ -16,7 +16,7 @@
 
 > Fixvox is a floating microphone for dictating into any app without switching keyboards. Tap, speak, tap again, and the text is written into the active field. I am the author.
 >
-> **How it differs.** Ramblr is the closest app in the catalogue: it also uses a floating button and offers much more, including offline transcription and text cleanup. Fixvox deliberately does one thing: raw Spanish transcription, in about 740 lines of Kotlin with no third-party runtime libraries and a 2 MB APK. On Android 13+ its accessibility service declares that it cannot read the screen (`canRetrieveWindowContent="false"`) and writes through the accessibility input method API. The interface is in Spanish.
+> **How it differs.** Ramblr is the closest app in the catalogue: it also uses a floating button and offers much more, including offline transcription and text cleanup. Fixvox deliberately does one thing: raw Spanish transcription, in about 740 lines of Kotlin with no runtime libraries beyond the Kotlin standard library, and a 2 MB APK. On Android 13+ its accessibility service declares that it cannot read the screen (`canRetrieveWindowContent="false"`) and writes through the accessibility input method API. The interface is in Spanish.
 >
 > **Anti-feature.** NonFreeNet: transcription requires Groq, with a key supplied by the user. There is no offline mode.
 >
