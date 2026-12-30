@@ -1,10 +1,10 @@
 ---
 title: Estado y decisiones
 status: active
-next: "Con pedido del dueño: publicar estos cambios."
+next: "Usarla y anotar casos reales; no agregar funciones por adelantado."
 ---
 
-# Estado · 0.3.0
+# Estado · 0.4.0
 
 **Cómo funciona:** un toque graba, otro transcribe con Groq `whisper-large-v3-turbo`, español fijo y sin prompt (un prompt puede hacer aparecer texto no dictado). ✕ cancela o descarta. Si no hay campo activo o no se pudo comprobar que el texto entró, queda en el portapapeles y avisa.
 
@@ -16,7 +16,7 @@ next: "Con pedido del dueño: publicar estos cambios."
 
 **Verificado:** en emuladores Android 12 y 15, con Groq simulado, error y reintento, cancelar grabando y transcribiendo, salir de la app, pantalla apagada y contraseña; sólo en Android 15, sin conexión, silencio, reinicio con audio pendiente, girar y Groq real. En un teléfono con Android 12, uso real confirmado por su dueño.
 
-**Servicio detenido (sin publicar, posterior a la 0.3.0):** en un Xiaomi con Android 12, limpiar las apps recientes mató el proceso (`SwipeUpClean`) y, con el inicio automático denegado, Android dejó el servicio habilitado pero caído. En ese teléfono abrir la app no lo revivió: hay que apagarlo y prenderlo en Accesibilidad. La app no puede hacerlo sola sin un permiso que se da por ADB; no se pide.
+**Servicio detenido (desde la 0.4.0):** en un Xiaomi con Android 12, limpiar las apps recientes mató el proceso (`SwipeUpClean`) y, con el inicio automático denegado, Android dejó el servicio habilitado pero caído. En ese teléfono abrir la app no lo revivió: hay que apagarlo y prenderlo en Accesibilidad. La app no puede hacerlo sola sin un permiso que se da por ADB; no se pide.
 - La pantalla muestra arriba el estado real (`Dictado.conectado`, no la lista de Android): listo, con un campo para probar, o detenido, con los pasos.
 - Ya configurada, no queda en recientes. Límite: si se abren recientes desde la propia Fixvox, Android la muestra igual.
 - Si Groq rechazó la clave, al comprobarla o al dictar, no dice «listo» hasta guardar otra; sin conexión no se da por rechazada.

@@ -1,0 +1,1 @@
+Shows when Android has stopped the service and how to restart it. A place to try dictation as soon as you open the app. Stays out of recent apps once set up. Tells you if Groq rejected the key. The app icon no longer reopens Android settings.

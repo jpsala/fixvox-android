@@ -1,0 +1,1 @@
+Avisa si Android detuvo el servicio y cómo reactivarlo. Un lugar para probar el dictado apenas abrís la app. Ya configurada, no queda en las apps recientes. Avisa si Groq rechazó la clave. El ícono ya no vuelve a abrir los ajustes de Android.
