@@ -1,0 +1,36 @@
+# Compila en Linux, como F-Droid. En una versión publicada, comprueba que el APK sea idéntico salvo la firma.
+name: Compilar
+on:
+  push:
+    branches: [main]
+  release:
+    types: [published]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  compilar:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        java: [17, 21]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: ${{ matrix.java }}
+      - run: ./construir.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: apk-java${{ matrix.java }}
+          path: app/build/outputs/apk/release/app-release.apk
+      - name: Comparar con el publicado
+        if: github.event_name == 'release'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          pip install --quiet apksigcopier
+          gh release download "${{ github.event.release.tag_name }}" -p Fixvox.apk
+          export PATH="$ANDROID_HOME/build-tools/36.0.0:$PATH"
+          apksigcopier compare Fixvox.apk app/build/outputs/apk/release/app-release.apk && echo "Idéntico al publicado."

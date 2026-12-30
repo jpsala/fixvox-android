@@ -18,6 +18,8 @@ android {
         versionName = "0.3.0"
     }
     buildFeatures { buildConfig = true }
+    // Compilación reproducible: sin bloques cifrados ni datos del checkout dentro del APK.
+    dependenciesInfo { includeInApk = false; includeInBundle = false }
     signingConfigs {
         firma?.let {
             create("publica") {
@@ -32,6 +34,7 @@ android {
         // Sólo la variante de prueba puede apuntar a un servidor simulado: -Pservidor=http://10.0.2.2:8098
         debug { buildConfigField("String", "SERVIDOR", "\"${findProperty("servidor") ?: "https://api.groq.com/openai"}\"") }
         release {
+            vcsInfo.include = false
             buildConfigField("String", "SERVIDOR", "\"https://api.groq.com/openai\"")
             signingConfig = signingConfigs.findByName("publica") ?: signingConfigs.getByName("debug")
         }
