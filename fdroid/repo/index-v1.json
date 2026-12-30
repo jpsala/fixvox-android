@@ -1,6 +1,6 @@
 {
   "repo": {
-    "timestamp": 1798660560000,
+    "timestamp": 1798664682000,
     "version": 20002,
     "name": "Apps de jpsala",
     "icon": "icono.png",
@@ -23,7 +23,7 @@
       "categories": [
         "Writing"
       ],
-      "suggestedVersionCode": "4",
+      "suggestedVersionCode": "5",
       "description": "Un micr\u00f3fono flotante para dictar en cualquier app. Toc\u00e1s, habl\u00e1s, toc\u00e1s de nuevo, y el texto aparece donde estabas escribiendo.\n\nNecesita una clave de Groq propia. El audio va del tel\u00e9fono a Groq para transcribirlo. Usa accesibilidad para mostrar el micr\u00f3fono y escribir en el campo activo.",
       "issueTracker": "https://github.com/jpsala/fixvox-android/issues",
       "license": "MIT",
@@ -32,7 +32,7 @@
       "summary": "Dictar en cualquier app sin cambiar de teclado",
       "added": 1798586401000,
       "packageName": "dev.jpsala.fixvox.android",
-      "lastUpdated": 1798660560000,
+      "lastUpdated": 1798664682000,
       "localized": {
         "en-US": {
           "icon": "icon_qYITq8yha5UO2UYY0WzDZVCe-GnFiVtTR3kdRuch56M=.png",
@@ -45,6 +45,30 @@
   ],
   "packages": {
     "dev.jpsala.fixvox.android": [
+      {
+        "added": 1798664682000,
+        "apkName": "fixvox-5.apk",
+        "hash": "5d742727b416729c4d7dd6444153a33c8a7de3881f74626f828ebbafe6a17f6e",
+        "hashType": "sha256",
+        "minSdkVersion": 31,
+        "packageName": "dev.jpsala.fixvox.android",
+        "sig": "8136136502860090ef1866a55a296c56",
+        "signer": "9584856daffebbd8ecbe9bcb1b12b4e19efb23d1f9954e3babb17d6f91d4a4c7",
+        "size": 2167281,
+        "targetSdkVersion": 36,
+        "uses-permission": [
+          [
+            "android.permission.INTERNET",
+            null
+          ],
+          [
+            "android.permission.RECORD_AUDIO",
+            null
+          ]
+        ],
+        "versionCode": 5,
+        "versionName": "0.5.0"
+      },
       {
         "added": 1798660560000,
         "apkName": "fixvox-4.apk",
