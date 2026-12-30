@@ -14,8 +14,8 @@ android {
         applicationId = "dev.jpsala.fixvox.barra"
         minSdk = 31 // Android 12.
         targetSdk = 36
-        versionCode = 1
-        versionName = "0.6.0-barra"
+        versionCode = 2
+        versionName = "0.6.0"
     }
     buildFeatures { buildConfig = true }
     // Compilación reproducible: sin bloques cifrados ni datos del checkout dentro del APK.

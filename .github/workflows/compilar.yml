@@ -2,7 +2,7 @@
 name: Compilar
 on:
   push:
-    branches: [main]
+    branches: [barra]
   release:
     types: [published]
   workflow_dispatch:
@@ -31,6 +31,6 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           pip install --quiet apksigcopier
-          gh release download "${{ github.event.release.tag_name }}" -p Fixvox.apk
+          gh release download "${{ github.event.release.tag_name }}" -p Fixvox-Barra.apk
           export PATH="$ANDROID_HOME/build-tools/36.0.0:$PATH"
-          apksigcopier compare Fixvox.apk app/build/outputs/apk/release/app-release.apk && echo "Idéntico al publicado."
+          apksigcopier compare Fixvox-Barra.apk app/build/outputs/apk/release/app-release.apk && echo "Idéntico al publicado."
