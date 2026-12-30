@@ -4,6 +4,8 @@ App de dictado: un iconito flotante graba, transcribe con Groq y escribe en el c
 
 **Este repo es público.** No escribir acá claves, rutas privadas, datos de personas o dispositivos ni nombres de otros proyectos.
 
+**Son dos apps.** Ésta es Fixvox. Fixvox Barra, sólo teclado y sin accesibilidad, vive en la rama `barra` con sus propias instrucciones y se publica desde ahí; no integrar una rama en la otra. El README de `main` presenta las dos y enlaza cada descarga.
+
 ## Al empezar
 
 - Qué hay, por qué y próximo paso: [estado](docs/tracks/primera-version.md).

@@ -1,14 +1,21 @@
 # Fixvox para Android
 
-Un micrófono flotante para dictar en cualquier app, **sin cambiar de teclado**. Tocás, hablás, tocás de nuevo, y el texto aparece donde estabas escribiendo.
+Dictar en cualquier app: tocás, hablás, tocás de nuevo, y el texto aparece donde estabas escribiendo. Hay **dos aplicaciones**, según cómo prefieras tener el micrófono.
 
-### [⬇ Instalar con F-Droid](#instalar)
+| | **Fixvox** | **Fixvox Barra** |
+|---|---|---|
+| Qué es | Un micrófono flotante sobre tu teclado de siempre | Un teclado de una sola fila, con el micrófono en el medio |
+| Conviene si | Dictás y escribís a la par | Sobre todo dictás, y querés más pantalla libre |
+| Cómo aparece | Solo, al tocar un campo de texto | La elegís como teclado y queda puesta hasta que volvés al tuyo |
+| Permisos | Micrófono y **accesibilidad** | Micrófono. **Sin accesibilidad** |
+| Actualizaciones | Avisa F-Droid | A mano, desde esta página |
+| Descarga | **[⬇ Instalar con F-Droid](#instalar)** · [APK 0.5.0](https://github.com/jpsala/fixvox-android/releases/latest/download/Fixvox.apk) | **[⬇ APK 0.6.0](https://github.com/jpsala/fixvox-android/releases/download/barra-v0.6.0/Fixvox-Barra.apk)** · [cómo ponerla](#fixvox-barra) |
 
-Android 12 o más nuevo · [descargar el APK](https://github.com/jpsala/fixvox-android/releases/latest/download/Fixvox.apk) · [todas las versiones](https://github.com/jpsala/fixvox-android/releases)
+Las dos necesitan Android 12 o más nuevo y una [clave de Groq](https://console.groq.com/keys) propia, que es gratuita. Son independientes: podés instalar una o las dos, y cada una guarda su clave. [Todas las versiones](https://github.com/jpsala/fixvox-android/releases).
+
+## Fixvox
 
 ![En reposo, grabando y con el texto ya escrito](docs/img/dictado.png)
-
-## Qué hace
 
 - Aparece sólo cuando estás en un campo de texto, y se oculta en las contraseñas.
 - Mientras graba muestra el tiempo y una ✕ para cancelar.
@@ -19,7 +26,7 @@ Android 12 o más nuevo · [descargar el APK](https://github.com/jpsala/fixvox-a
 
 Es simple a propósito: transcribe en español y no corrige ni reescribe lo que decís.
 
-### La barra, para dictar con más pantalla
+### La barra dentro de Fixvox
 
 ![Con el teclado, con la barra y grabando desde la barra](docs/img/barra.png)
 
@@ -34,6 +41,8 @@ Mantené apretado el micrófono para ponerla y de nuevo para volver a tu teclado
 Vale para el campo donde estás: al salir, o en una contraseña, vuelve tu teclado solo.
 
 ## Instalar
+
+Estos pasos son para **Fixvox**. Para la otra, ver [Fixvox Barra](#fixvox-barra).
 
 ### 1. Agregar el repositorio en F-Droid
 
@@ -80,7 +89,20 @@ Las versiones nuevas aparecen en F-Droid. Al actualizar se conservan la clave y 
 - **El micrófono deja de aparecer:** algunos teléfonos, como los Xiaomi, cierran apps para ahorrar batería. Activá **Inicio automático** (Ajustes → Aplicaciones → Administrar aplicaciones → Inicio automático en segundo plano) y elegí batería **Sin restricciones** en la información de la app. Después, en Accesibilidad, apagá **Fixvox · dictado** y volvé a prenderlo: aunque figure activado, puede estar detenido.
 - **Una app de banco se queja:** algunas no aceptan ningún servicio de accesibilidad activo. Desactivalo mientras la usás.
 
+## Fixvox Barra
+
+Es la misma barra, pero como aplicación aparte: no tiene iconito flotante ni pide accesibilidad.
+
+1. Descargá [Fixvox-Barra.apk](https://github.com/jpsala/fixvox-android/releases/download/barra-v0.6.0/Fixvox-Barra.apk) en el teléfono y abrilo. Android pide autorizar al navegador a instalar apps.
+2. Abrí **Fixvox Barra** y seguí los tres pasos: clave de Groq, micrófono y activar el teclado. Android advierte que un teclado puede registrar lo que escribís; lo hace con todos los que se instalan.
+3. Para ponerla, tocá un campo de texto. En Gboard, **mantené apretada la barra espaciadora** y elegí **Fixvox Barra**; en otros teclados, usá la tecla 🌐.
+4. Para volver a tu teclado, tocá **⌨**. En las contraseñas vuelve solo.
+
+Las teclas son [las mismas](#la-barra-dentro-de-fixvox). Si tocás ⌨ mientras graba, el audio queda guardado para reintentar. Su código está en la rama [`barra`](https://github.com/jpsala/fixvox-android/tree/barra).
+
 ## Privacidad
+
+Vale para las dos, salvo accesibilidad, que sólo la usa Fixvox.
 
 - **El audio va del teléfono a Groq** para transcribirlo, con tu clave. No pasa por ningún otro servidor, y no hay estadísticas ni anuncios.
 - **El audio se borra del teléfono** cuando el texto se entrega o cuando lo descartás.
