@@ -83,7 +83,7 @@ class Ajustes : Activity() {
             texto("En Xiaomi, Redmi y POCO activá además el inicio automático de Fixvox: Ajustes → Aplicaciones → Administrar aplicaciones → Inicio automático en segundo plano. Sin eso, al limpiar las apps recientes el micrófono desaparece y no vuelve.")
         }
 
-        texto("Barra (de prueba)", true)
+        texto("Barra (opcional)", true)
         texto("Mantené apretado el micrófono para cambiar el teclado por una barra con deshacer, micrófono, borrar y Enter. Mantenelo de nuevo para volver. La primera vez, activá «Fixvox · barra».")
         boton("Activar la barra") { abrirAparte(Intent(Settings.ACTION_INPUT_METHOD_SETTINGS)) }
 

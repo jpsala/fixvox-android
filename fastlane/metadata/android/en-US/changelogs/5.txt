@@ -1,0 +1,1 @@
+More room while dictating: hold the microphone to swap the keyboard for a one-row bar with undo dictation, microphone, backspace and Enter. Hold it again to go back. Optional; enable it once in Android settings.

@@ -14,8 +14,8 @@ android {
         applicationId = "dev.jpsala.fixvox.android"
         minSdk = 31 // Android 12.
         targetSdk = 36
-        versionCode = 4
-        versionName = "0.5.0-prueba"
+        versionCode = 5
+        versionName = "0.5.0"
     }
     buildFeatures { buildConfig = true }
     // Compilación reproducible: sin bloques cifrados ni datos del checkout dentro del APK.

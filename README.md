@@ -15,8 +15,23 @@ Android 12 o más nuevo · [descargar el APK](https://github.com/jpsala/fixvox-a
 - Si falla la conexión, guarda el audio y te deja reintentar.
 - Si una app no acepta el texto, te lo deja copiado para pegarlo.
 - Se arrastra a cualquier altura de los dos bordes. Podés elegir su tamaño y su transparencia.
+- Si el teclado te quita lugar, **mantené apretado el micrófono** y lo cambia por una barra de una sola fila.
 
 Es simple a propósito: transcribe en español y no corrige ni reescribe lo que decís.
+
+### La barra, para dictar con más pantalla
+
+![Con el teclado, con la barra y grabando desde la barra](docs/img/barra.png)
+
+Mantené apretado el micrófono para ponerla y de nuevo para volver a tu teclado. De izquierda a derecha:
+
+- **Teclado:** vuelve al de siempre.
+- **Deshacer:** borra de una vez lo último que dictaste. Mientras graba, es la ✕ para cancelar.
+- **Micrófono:** un toque graba, otro transcribe.
+- **Borrar:** un toque borra una letra; mantenido, palabras enteras.
+- **Enter:** salto de línea, o la acción de la app, como buscar o enviar.
+
+Vale para el campo donde estás: al salir, o en una contraseña, vuelve tu teclado solo.
 
 ## Instalar
 
@@ -51,6 +66,8 @@ Abrí la app y seguí los tres pasos:
 
 Después tocá cualquier campo de texto, tocá el micrófono azul, hablá y volvé a tocarlo.
 
+**La barra es opcional.** La primera vez que mantengas apretado el micrófono se abre la lista de teclados de Android: activá **Fixvox · barra** y volvé a intentarlo. Android advierte que un teclado puede registrar lo que escribís; lo hace con todos los que se instalan.
+
 ### Actualizar
 
 Las versiones nuevas aparecen en F-Droid. Al actualizar se conservan la clave y los ajustes.
@@ -68,7 +85,8 @@ Las versiones nuevas aparecen en F-Droid. Al actualizar se conservan la clave y 
 - **El audio va del teléfono a Groq** para transcribirlo, con tu clave. No pasa por ningún otro servidor, y no hay estadísticas ni anuncios.
 - **El audio se borra del teléfono** cuando el texto se entrega o cuando lo descartás.
 - **La clave se guarda cifrada** en el teléfono y no entra en las copias de seguridad.
-- **Accesibilidad** es la única forma que da Android de escribir en otra app. En Android 13 o más nuevo, Fixvox **no puede leer la pantalla**. En Android 12 ese permiso incluye leerla: se usa sólo para encontrar el campo activo, pegar ahí y comprobar que el texto entró. En esa versión, el texto dictado queda también en el portapapeles.
+- **Accesibilidad** es la única forma que da Android de escribir en otra app. En Android 13 o más nuevo, Fixvox **no puede leer la pantalla**. En Android 12 ese permiso incluye leerla: se usa sólo para encontrar el campo activo, pegar ahí y comprobar que el texto entró. En esa versión, el texto dictado queda también en el portapapeles, salvo que uses la barra.
+- **La barra** mira sólo el texto junto al cursor, para separar palabras, borrar y deshacer. No guarda ni envía lo que escribís.
 
 ## Compilar
 

@@ -7,7 +7,7 @@ App de dictado: un iconito flotante graba, transcribe con Groq y escribe en el c
 ## Al empezar
 
 - Qué hay, por qué y próximo paso: [estado](docs/tracks/primera-version.md).
-- El código está en `app/src/main/kotlin/dev/jpsala/fixvox/`: `Dictado` (servicio y estados), `Burbuja` (iconito), `Groq`, `Clave` y `Ajustes`.
+- El código está en `app/src/main/kotlin/dev/jpsala/fixvox/`: `Dictado` (servicio y estados), `Burbuja` (iconito), `Barra` (teclado de una fila), `Groq`, `Clave` y `Ajustes`.
 
 ## Límites
 

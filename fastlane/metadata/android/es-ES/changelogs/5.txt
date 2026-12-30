@@ -1,0 +1,1 @@
+Más pantalla para dictar: mantené apretado el micrófono y el teclado se cambia por una barra de una fila, con deshacer dictado, micrófono, borrar y Enter. Mantenelo de nuevo para volver. Es opcional y se activa una vez en Android.

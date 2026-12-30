@@ -4,7 +4,7 @@ status: active
 next: "Usarla y anotar casos reales; no agregar funciones por adelantado."
 ---
 
-# Estado · 0.4.0
+# Estado · 0.5.0
 
 **Cómo funciona:** un toque graba, otro transcribe con Groq `whisper-large-v3-turbo`, español fijo y sin prompt (un prompt puede hacer aparecer texto no dictado). ✕ cancela o descarta. Si no hay campo activo o no se pudo comprobar que el texto entró, queda en el portapapeles y avisa.
 
@@ -13,6 +13,14 @@ next: "Usarla y anotar casos reales; no agregar funciones por adelantado."
 **Android 12:** esa entrada no existe. Toma el campo activo y pega con el portapapeles. Chrome informa como foco su contenedor, por eso se recuerda el último campo que avisó. Chrome 91 acepta pegar y no pega nada: con el campo vacío se pone el texto; con texto previo queda copiado y avisa.
 
 **Iconito:** tamaño y transparencia en reposo configurables. Grabando o con error se ve siempre opaco.
+
+**Barra (desde la 0.5.0):** mantener apretado el micrófono cambia el teclado por `Barra`, un teclado propio de una fila: volver, deshacer dictado, micrófono, borrar, Enter. Opcional; se activa una vez en los ajustes de Android.
+- Vale para ese campo: al salir, en una contraseña o si Android reinicia la app, vuelve el teclado de siempre.
+- Escribe directo en el campo, sin portapapeles, también en Android 12.
+- Deshacer sólo borra si el dictado sigue justo antes del cursor.
+- Descartado: un segundo botón ⌨ junto al micrófono, por invasivo, y con él la opción de sólo ocultar el teclado. Funcionaba; está en el commit 91fac61.
+- Verificada en emuladores Android 12 y 15 con Groq simulado, también grabando, en contraseñas y al matar el proceso con la barra puesta; Chrome, sólo en Android 12. Aprobada por su dueño tras usarla en un teléfono con Android 12.
+- Ya pasaba antes: en Chrome 91, dictar en un editor rico vacío deja el cursor al principio. Con la barra no.
 
 **Verificado:** en emuladores Android 12 y 15, con Groq simulado, error y reintento, cancelar grabando y transcribiendo, salir de la app, pantalla apagada y contraseña; sólo en Android 15, sin conexión, silencio, reinicio con audio pendiente, girar y Groq real. En un teléfono con Android 12, uso real confirmado por su dueño.
 
