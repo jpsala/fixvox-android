@@ -16,7 +16,7 @@ mkdir -p "$T/web/fdroid/repo" "$T/taller"
 cp -r config.yml metadata "$T/taller/"; cp -r "$T/web/fdroid/repo" "$T/taller/repo"
 cp "$APK" "$T/taller/repo/fixvox-$V.apk"
 # Directo en el repositorio: desde metadata/ la herramienta falla en Windows.
-mkdir -p "$T/taller/repo/dev.jpsala.fixvox.android"; cp -r graficos/en-US "$T/taller/repo/dev.jpsala.fixvox.android/"
+G="$T/taller/repo/dev.jpsala.fixvox.android/en-US"; mkdir -p "$G"; cp -r ../fastlane/metadata/android/en-US/images/* "$G/"
 cp icono.png "$T/taller/icono.png"
 ( umask 077
   A=$(sed -n 's/^archivo=//p' "$FIRMA"); C=$(sed -n 's/^clave=//p' "$FIRMA")

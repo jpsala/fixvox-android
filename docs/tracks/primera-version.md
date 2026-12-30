@@ -19,7 +19,7 @@ next: "Usarla y anotar casos reales; no agregar funciones por adelantado."
 **Distribución:** se recomienda el repositorio F-Droid propio, https://jpsala.github.io/fixvox-android/. Play Protect bloqueó el APK bajado con Chrome en un Android 12, por origen más accesibilidad; en ese mismo teléfono la instalación desde F-Droid funcionó, según su dueño. Falta comprobar una actualización por F-Droid y otros teléfonos.
 
 **Catálogos (revisados el 29/12/2026), sin solicitud enviada:**
-- [F-Droid oficial](https://f-droid.org/docs/Inclusion_Policy/) pide seis meses de desarrollo público, o usuarios comprobados. El repo es público desde el 29/12/2026: por tiempo, desde el 29/06/2027. Antes de pedirlo, volver a leer la política, compilar con su receta y decir que el código se escribió con ayuda de IA.
+- [F-Droid oficial](https://f-droid.org/docs/Inclusion_Policy/) exige seis meses activos en público o usuarios comprobados; la regla es de diciembre de 2026. Por tiempo, desde el 29/06/2027. [Receta y solicitud listas](../../fdroid/oficial/solicitud.md): la receta pasa `fdroid lint` y el escáner no halló problemas. La compilación en Linux dio un APK idéntico al de Windows, con Java 17 y 21, en el código posterior a la 0.3.0.
 - [IzzyOnDroid](https://izzyondroid.org/docs/general/AppInclusionPolicy/) no acepta código generado con IA ni apps que dependan de esos servicios. No enviar ni ocultarlo.
 
 **Sin explicar:** un primer pedido a Groq falló una vez y anduvo al reintentar. El motivo y la demora quedan en `adb logcat -s Fixvox`, sin texto ni clave.
