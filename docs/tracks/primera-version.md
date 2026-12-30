@@ -22,7 +22,7 @@ next: "Con pedido del dueño: publicar estos cambios."
 - Si Groq rechazó la clave, al comprobarla o al dictar, no dice «listo» hasta guardar otra; sin conexión no se da por rechazada.
 - Los ajustes de Android se abren en su propia tarea: antes, al salir desde ahí, el ícono de Fixvox los volvía a abrir.
 - En Xiaomi avisa del inicio automático.
-- Verificado en emuladores Android 12 y 15: sin configurar, listo, caído, vuelta al reactivar, recientes y dictado con Groq simulado. El aviso de marca, sólo forzándolo. En el Xiaomi real, con inicio automático, deslizar su tarjeta mató el proceso (`SwipeUpClean`) y el servicio volvió solo en unos 2 segundos. Falta ahí la limpieza general (✕) y dictar con esta versión.
+- Verificado en emuladores Android 12 y 15: sin configurar, listo, caído, vuelta al reactivar, recientes y dictado con Groq simulado. El aviso de marca, sólo forzándolo. En el Xiaomi real, con inicio automático, deslizar su tarjeta mató el proceso (`SwipeUpClean`) y el servicio volvió solo en unos 2 segundos. Su dueño confirmó que esta versión le funciona. La limpieza general (✕) no se probó por separado.
 - Para probar: `uiautomator` suspende los servicios de accesibilidad y falsea el estado; usar capturas. El estado caído se logra matando el proceso varias veces seguidas.
 
 **Distribución:** se recomienda el repositorio F-Droid propio, https://jpsala.github.io/fixvox-android/. Play Protect bloqueó el APK bajado con Chrome en un Android 12, por origen más accesibilidad; en ese mismo teléfono la instalación desde F-Droid funcionó, según su dueño. Falta comprobar una actualización por F-Droid y otros teléfonos.
