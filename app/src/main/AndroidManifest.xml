@@ -4,7 +4,7 @@
     <application
         android:allowBackup="false"
         android:icon="@drawable/icono"
-        android:label="Fixvox"
+        android:label="Fixvox Barra"
         android:theme="@android:style/Theme.DeviceDefault.DayNight">
         <activity android:name=".Ajustes" android:exported="true">
             <intent-filter>
@@ -13,19 +13,9 @@
             </intent-filter>
         </activity>
         <service
-            android:name=".Dictado"
-            android:exported="false"
-            android:label="Fixvox · dictado"
-            android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
-            <intent-filter>
-                <action android:name="android.accessibilityservice.AccessibilityService" />
-            </intent-filter>
-            <meta-data android:name="android.accessibilityservice" android:resource="@xml/accesibilidad" />
-        </service>
-        <service
             android:name=".Barra"
             android:exported="true"
-            android:label="Fixvox · barra"
+            android:label="Fixvox Barra"
             android:permission="android.permission.BIND_INPUT_METHOD">
             <intent-filter>
                 <action android:name="android.view.InputMethod" />

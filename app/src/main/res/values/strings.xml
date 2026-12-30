@@ -1,3 +1,0 @@
-<resources>
-    <string name="descripcion">Muestra un micrófono cuando estás en un campo de texto y escribe ahí lo que dictás. En esta versión de Android el permiso incluye leer la pantalla: se usa sólo para encontrar ese campo y comprobar que el texto entró.</string>
-</resources>

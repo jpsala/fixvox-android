@@ -11,11 +11,11 @@ android {
     compileSdk = 36
     buildToolsVersion = "36.0.0"
     defaultConfig {
-        applicationId = "dev.jpsala.fixvox.android"
+        applicationId = "dev.jpsala.fixvox.barra"
         minSdk = 31 // Android 12.
         targetSdk = 36
-        versionCode = 5
-        versionName = "0.5.0"
+        versionCode = 1
+        versionName = "0.6.0-barra"
     }
     buildFeatures { buildConfig = true }
     // Compilación reproducible: sin bloques cifrados ni datos del checkout dentro del APK.
