@@ -7,6 +7,7 @@ import android.accessibilityservice.InputMethod
 import android.content.BroadcastReceiver
 import android.content.ClipData
 import android.content.ClipboardManager
+import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
@@ -18,11 +19,13 @@ import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
+import android.provider.Settings
 import android.text.InputType
 import android.util.Log
 import android.view.accessibility.AccessibilityEvent
 import android.view.accessibility.AccessibilityNodeInfo
 import android.view.inputmethod.EditorInfo
+import android.view.inputmethod.InputMethodManager
 import android.widget.Toast
 import java.io.File
 import kotlin.concurrent.thread
@@ -31,7 +34,12 @@ import kotlin.concurrent.thread
 class Dictado : AccessibilityService() {
     private val hilo = Handler(Looper.getMainLooper())
     private var burbuja: Burbuja? = null
-    private var estado = Estado.LISTO
+    var estado = Estado.LISTO
+        private set
+    val enCurso get() = estado != Estado.LISTO
+    /** Lo último que se escribió, tal cual entró. */
+    @Volatile var ultimo: String? = null
+    private var oculto = false
     private var grabador: MediaRecorder? = null
     private var pedido: Groq? = null
     private var inicio = 0L
@@ -53,15 +61,19 @@ class Dictado : AccessibilityService() {
     }
 
     override fun onServiceConnected() {
-        burbuja = Burbuja(this, ::tocar, ::cerrar)
+        burbuja = Burbuja(this, ::tocar, ::cerrar, ::ponerTeclado)
         registerReceiver(alApagar, IntentFilter(Intent.ACTION_SCREEN_OFF))
         cambiar(if (pendiente.exists()) Estado.FALLO else Estado.LISTO)
+        softKeyboardController.showMode = SHOW_MODE_AUTO // Por si quedó oculto de antes.
+        actual = this
         conectado = true
+        hilo.postDelayed(::soltarBarra, 1_500)
     }
 
-    override fun onUnbind(intent: Intent): Boolean { conectado = false; return super.onUnbind(intent) }
+    override fun onUnbind(intent: Intent): Boolean { actual = null; conectado = false; return super.onUnbind(intent) }
 
     override fun onDestroy() {
+        actual = null
         conectado = false
         hilo.removeCallbacksAndMessages(null)
         if (burbuja != null) unregisterReceiver(alApagar)
@@ -80,7 +92,47 @@ class Dictado : AccessibilityService() {
     override fun onInterrupt() = Unit
     override fun onConfigurationChanged(nueva: Configuration) { burbuja?.reubicar() }
 
-    private fun tocar() {
+    private fun ponerTeclado(cual: Teclado) {
+        when (cual) {
+            Teclado.NORMAL -> {
+                ocultar(false)
+                // Android deja de esconderlo, pero no siempre lo vuelve a mostrar.
+                if (DIRECTO) avisar("Tocá el campo para ver el teclado") else campoActivo()?.performAction(AccessibilityNodeInfo.ACTION_CLICK)
+            }
+            Teclado.OCULTO -> ocultar(true)
+            Teclado.BARRA -> {
+                val barra = ComponentName(this, Barra::class.java)
+                val id = getSystemService(InputMethodManager::class.java).enabledInputMethodList.firstOrNull { it.component == barra }?.id
+                if (id == null) {
+                    avisar("Primero activá «Fixvox · barra» en la lista")
+                    startActivity(Intent(Settings.ACTION_INPUT_METHOD_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                    return
+                }
+                Settings.Secure.getString(contentResolver, Settings.Secure.DEFAULT_INPUT_METHOD)?.takeIf { it != id }?.let { Barra.recordar(this, it) }
+                if (!softKeyboardController.switchToInputMethod(id)) avisar("No se pudo poner la barra")
+            }
+        }
+    }
+
+    /** Si Android cerró la app con la barra puesta, quedaría como el teclado de siempre. */
+    private fun soltarBarra() {
+        val puesto = Settings.Secure.getString(contentResolver, Settings.Secure.DEFAULT_INPUT_METHOD)?.let(ComponentName::unflattenFromString)
+        if (puesto == ComponentName(this, Barra::class.java) && Barra.actual?.aLaVista != true) {
+            Barra.previo(this)?.let { softKeyboardController.switchToInputMethod(it) }
+        }
+    }
+
+    private fun ocultar(si: Boolean) {
+        hilo.removeCallbacks(devolver)
+        if (!softKeyboardController.setShowMode(if (si) SHOW_MODE_HIDDEN else SHOW_MODE_AUTO) && si) return avisar("No se pudo ocultar el teclado")
+        oculto = si
+        burbuja?.tecladoOculto(si)
+    }
+
+    /** Fuera del campo, o en una contraseña, el teclado tiene que estar. */
+    private val devolver = Runnable { if (oculto && !enCampo()) ocultar(false) }
+
+    fun tocar() {
         when (estado) {
             Estado.LISTO -> grabar()
             Estado.GRABANDO -> terminar()
@@ -89,7 +141,7 @@ class Dictado : AccessibilityService() {
         }
     }
 
-    private fun cerrar() {
+    fun cerrar() {
         pedido?.cancelar()
         pedido = null
         soltarGrabador()
@@ -133,7 +185,9 @@ class Dictado : AccessibilityService() {
     private val reloj = object : Runnable {
         override fun run() {
             pico = maxOf(pico, grabador?.maxAmplitude ?: return)
-            burbuja?.segundos(((SystemClock.elapsedRealtime() - inicio) / 1000).toInt())
+            val s = ((SystemClock.elapsedRealtime() - inicio) / 1000).toInt()
+            burbuja?.segundos(s)
+            Barra.actual?.segundos(s)
             hilo.postDelayed(this, 250)
         }
     }
@@ -174,17 +228,31 @@ class Dictado : AccessibilityService() {
 
     private fun entregar(texto: String) {
         if (texto.isEmpty()) return fallar("No se entendió nada")
-        val escribir = if (!enCampo()) null else if (DIRECTO) porConexion(texto) else porPegado(texto)
+        ultimo = null
+        val barra = porBarra(texto)
+        val escribir = if (barra != null) barra else if (!enCampo()) null else if (DIRECTO) porConexion(texto) else porPegado(texto)
         thread {
             val entro = escribir != null && runCatching(escribir).getOrDefault(false)
             hilo.post {
-                if (!entro) {
+                if (entro) {
+                    ultimo = ultimo ?: texto
+                } else {
                     copiar(texto)
                     avisar(if (escribir == null) "Texto copiado: pegalo donde quieras" else "Si no apareció, pegalo: está copiado")
                 }
                 pendiente.delete()
                 cambiar(Estado.LISTO)
             }
+        }
+    }
+
+    /** Con la barra puesta se escribe como cualquier teclado, también en Android 12. */
+    private fun porBarra(texto: String): (() -> Boolean)? {
+        val conexion = Barra.actual?.conexion ?: return null
+        return {
+            val todo = separar(conexion.getTextBeforeCursor(1, 0), texto)
+            conexion.commitText(todo, 1)
+            quedo(texto) { conexion.getTextBeforeCursor(COLA + 10, 0) }.also { if (it) ultimo = todo }
         }
     }
 
@@ -245,17 +313,21 @@ class Dictado : AccessibilityService() {
     private fun cambiar(nuevo: Estado) {
         estado = nuevo
         burbuja?.mostrar(nuevo)
+        Barra.actual?.mostrar(nuevo)
         revisarCampo()
     }
 
     /** Se ve en un campo de texto, o en cualquier lado mientras haya algo en curso. */
-    private fun revisarCampo() {
+    fun revisarCampo() {
         hilo.removeCallbacks(ajustarVista)
         hilo.postDelayed(ajustarVista, 200) // Al pasar de un campo a otro se cierra y se abre: no parpadear.
     }
 
     private val ajustarVista = Runnable {
-        burbuja?.visible(estado == Estado.GRABANDO || estado == Estado.TRANSCRIBIENDO || enCampo())
+        val campo = enCampo()
+        burbuja?.visible(Barra.actual?.aLaVista != true && (estado == Estado.GRABANDO || estado == Estado.TRANSCRIBIENDO || campo))
+        hilo.removeCallbacks(devolver)
+        if (oculto && !campo) hilo.postDelayed(devolver, 700)
     }
 
     /** En Chrome el foco que informa Android es su contenedor: ahí vale el último campo que avisó, si sigue activo. */
@@ -272,13 +344,7 @@ class Dictado : AccessibilityService() {
         val entrada = inputMethod?.takeIf { it.currentInputStarted } ?: return false
         val tipo = entrada.currentInputEditorInfo?.inputType ?: return false
         if (tipo == InputType.TYPE_NULL) return false
-        val variante = tipo and InputType.TYPE_MASK_VARIATION
-        return when (tipo and InputType.TYPE_MASK_CLASS) {
-            InputType.TYPE_CLASS_TEXT -> variante != InputType.TYPE_TEXT_VARIATION_PASSWORD &&
-                variante != InputType.TYPE_TEXT_VARIATION_WEB_PASSWORD && variante != InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD
-            InputType.TYPE_CLASS_NUMBER -> variante != InputType.TYPE_NUMBER_VARIATION_PASSWORD
-            else -> true
-        }
+        return !Barra.esClave(tipo)
     }
 
     private fun soltarGrabador() {
@@ -290,6 +356,9 @@ class Dictado : AccessibilityService() {
     private fun avisar(texto: String) = Toast.makeText(this, texto, Toast.LENGTH_LONG).show()
 
     companion object {
+        var actual: Dictado? = null
+            private set
+
         /** Android puede tener el servicio habilitado y caído: sólo esto dice si anda. Ajustes corre en el mismo proceso. */
         var conectado = false
             private set(si) { field = si; alConectar?.invoke() }

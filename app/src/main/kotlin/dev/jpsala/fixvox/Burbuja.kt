@@ -20,10 +20,11 @@ import android.widget.TextView
 import kotlin.math.abs
 
 enum class Estado { LISTO, GRABANDO, TRANSCRIBIENDO, FALLO }
+enum class Teclado { NORMAL, OCULTO, BARRA }
 
 /** El iconito flotante. Sólo dibuja y avisa toques; no decide nada. */
 @SuppressLint("ClickableViewAccessibility", "RtlHardcoded")
-class Burbuja(private val c: Context, tocar: () -> Unit, cerrar: () -> Unit) {
+class Burbuja(private val c: Context, tocar: () -> Unit, cerrar: () -> Unit, private val teclado: (Teclado) -> Unit) {
     private val ventanas = c.getSystemService(WindowManager::class.java)
     private val datos = datos(c)
     private val dp = c.resources.displayMetrics.density
@@ -54,6 +55,30 @@ class Burbuja(private val c: Context, tocar: () -> Unit, cerrar: () -> Unit) {
         setPadding(px(10), px(10), px(10), px(10))
         setOnClickListener { cerrar() }
     }
+    /** Con el teclado a la vista ofrece qué poner en su lugar; oculto, lo trae de vuelta. */
+    private var oculto = false
+    private val cambiarTeclado = ImageView(c).apply {
+        setImageResource(R.drawable.teclado)
+        background = fondo(0xE6333333.toInt())
+        setPadding(px(9), px(9), px(9), px(9))
+        contentDescription = "Cambiar el teclado"
+        setOnClickListener { if (oculto) teclado(Teclado.NORMAL) else menu(opciones.visibility != View.VISIBLE) }
+    }
+    private val opciones: LinearLayout = LinearLayout(c).apply {
+        visibility = View.GONE
+        for ((nombre, cual) in listOf("Ocultar" to Teclado.OCULTO, "Barra" to Teclado.BARRA)) addView(
+            TextView(c).apply {
+                text = nombre
+                setTextColor(0xFFFFFFFF.toInt())
+                textSize = 14f
+                background = fondo(0xE6333333.toInt())
+                setPadding(px(12), px(9), px(12), px(9))
+                setOnClickListener { menu(false); teclado(cual) }
+            },
+            LinearLayout.LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT).apply { setMargins(px(3), 0, px(3), 0) },
+        )
+    }
+    private val cerrarMenu = Runnable { menu(false) }
     private val fila = LinearLayout(c).apply {
         gravity = Gravity.CENTER_VERTICAL
         clipToPadding = false
@@ -101,6 +126,8 @@ class Burbuja(private val c: Context, tocar: () -> Unit, cerrar: () -> Unit) {
         ver(espera, e == Estado.TRANSCRIBIENDO)
         ver(equis, e != Estado.LISTO)
         ver(tiempo, e == Estado.GRABANDO)
+        ver(cambiarTeclado, e == Estado.LISTO || e == Estado.FALLO)
+        ver(opciones, false)
         reposo = e == Estado.LISTO
         transparentar()
         // Con la pantalla apagada Android corta el micrófono.
@@ -111,8 +138,17 @@ class Burbuja(private val c: Context, tocar: () -> Unit, cerrar: () -> Unit) {
 
     fun segundos(s: Int) { tiempo.text = "%d:%02d".format(s / 60, s % 60) }
 
+    fun tecladoOculto(si: Boolean) { oculto = si; cambiarTeclado.contentDescription = if (si) "Mostrar el teclado" else "Cambiar el teclado" }
+
+    private fun menu(si: Boolean) {
+        ver(opciones, si)
+        fila.removeCallbacks(cerrarMenu)
+        if (si) fila.postDelayed(cerrarMenu, 5_000)
+        actualizar()
+    }
+
     /** Sólo en reposo: grabando o con un error tiene que verse bien. */
-    private fun transparentar() { principal.alpha = if (reposo) 1 - transparencia(datos) / 100f else 1f }
+    private fun transparentar() { principal.alpha = if (reposo) 1 - transparencia(datos) / 100f else 1f; cambiarTeclado.alpha = principal.alpha }
 
     fun reubicar() { ubicar(); actualizar() }
 
@@ -121,7 +157,7 @@ class Burbuja(private val c: Context, tocar: () -> Unit, cerrar: () -> Unit) {
         fila.removeAllViews()
         val tamano = tamano(datos)
         for (v in listOf(icono, espera)) px(tamano / 4).let { v.setPadding(it, it, it, it) }
-        val partes = listOf(equis to 40, tiempo to 0, principal to tamano)
+        val partes = listOf(opciones to 0, cambiarTeclado to 40, equis to 40, tiempo to 0, principal to tamano)
         for ((vista, lado) in if (izquierda) partes.reversed() else partes) {
             val medida = if (lado == 0) LayoutParams.WRAP_CONTENT else px(lado)
             fila.addView(vista, LinearLayout.LayoutParams(medida, medida).apply { setMargins(px(4), 0, px(4), 0) })

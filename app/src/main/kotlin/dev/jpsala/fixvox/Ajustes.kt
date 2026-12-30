@@ -83,6 +83,10 @@ class Ajustes : Activity() {
             texto("En Xiaomi, Redmi y POCO activá además el inicio automático de Fixvox: Ajustes → Aplicaciones → Administrar aplicaciones → Inicio automático en segundo plano. Sin eso, al limpiar las apps recientes el micrófono desaparece y no vuelve.")
         }
 
+        texto("Teclado (de prueba)", true)
+        texto("El botón ⌨ junto al micrófono oculta el teclado o pone en su lugar una barra con deshacer, micrófono, borrar y Enter. Para usar la barra, activá «Fixvox · barra».")
+        boton("Activar la barra") { abrirAparte(Intent(Settings.ACTION_INPUT_METHOD_SETTINGS)) }
+
         texto("Iconito", true)
         val lado = (72 * resources.displayMetrics.density).toInt()
         val muestra = ImageView(this).apply {
