@@ -56,9 +56,13 @@ class Dictado : AccessibilityService() {
         burbuja = Burbuja(this, ::tocar, ::cerrar)
         registerReceiver(alApagar, IntentFilter(Intent.ACTION_SCREEN_OFF))
         cambiar(if (pendiente.exists()) Estado.FALLO else Estado.LISTO)
+        conectado = true
     }
 
+    override fun onUnbind(intent: Intent): Boolean { conectado = false; return super.onUnbind(intent) }
+
     override fun onDestroy() {
+        conectado = false
         hilo.removeCallbacksAndMessages(null)
         if (burbuja != null) unregisterReceiver(alApagar)
         soltarGrabador()
@@ -161,6 +165,7 @@ class Dictado : AccessibilityService() {
             hilo.post {
                 if (pedido !== este) return@post // Cancelado.
                 pedido = null
+                if (resultado.isSuccess) Clave.anotar(this, false) else if (resultado.exceptionOrNull() is Groq.Rechazo) Clave.anotar(this, true)
                 Log.i("Fixvox", "Groq: ${SystemClock.elapsedRealtime() - desde} ms, pico $pico")
                 resultado.fold(::entregar) { fallar(if (it is Groq.Falla) it.message!! else "No se pudo transcribir") }
             }
@@ -284,9 +289,14 @@ class Dictado : AccessibilityService() {
 
     private fun avisar(texto: String) = Toast.makeText(this, texto, Toast.LENGTH_LONG).show()
 
-    private companion object {
-        const val SILENCIO = 300 // De 32767.
-        const val COLA = 20
-        val DIRECTO = Build.VERSION.SDK_INT >= 33
+    companion object {
+        /** Android puede tener el servicio habilitado y caído: sólo esto dice si anda. Ajustes corre en el mismo proceso. */
+        var conectado = false
+            private set(si) { field = si; alConectar?.invoke() }
+        var alConectar: (() -> Unit)? = null
+
+        private const val SILENCIO = 300 // De 32767.
+        private const val COLA = 20
+        private val DIRECTO = Build.VERSION.SDK_INT >= 33
     }
 }

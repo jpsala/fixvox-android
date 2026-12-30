@@ -13,6 +13,7 @@ import javax.crypto.spec.GCMParameterSpec
 /** La clave de Groq, cifrada con una llave que no sale del teléfono. */
 object Clave {
     private const val ALIAS = "groq"
+    private const val RECHAZADA = "rechazada"
     private fun datos(c: Context) = c.getSharedPreferences("clave", Context.MODE_PRIVATE)
 
     private fun llave(): SecretKey {
@@ -31,8 +32,12 @@ object Clave {
     fun guardar(c: Context, valor: String) {
         val cifra = Cipher.getInstance("AES/GCM/NoPadding").apply { init(Cipher.ENCRYPT_MODE, llave()) }
         val todo = cifra.iv + cifra.doFinal(valor.toByteArray())
-        datos(c).edit().putString(ALIAS, Base64.encodeToString(todo, Base64.NO_WRAP)).apply()
+        datos(c).edit().putString(ALIAS, Base64.encodeToString(todo, Base64.NO_WRAP)).remove(RECHAZADA).apply()
     }
+
+    /** Sólo si Groq la rechazó: sin conexión no se sabe. */
+    fun rechazada(c: Context) = datos(c).getBoolean(RECHAZADA, false)
+    fun anotar(c: Context, rechazo: Boolean) = datos(c).edit().putBoolean(RECHAZADA, rechazo).apply()
 
     fun leer(c: Context): String? = runCatching {
         val todo = Base64.decode(datos(c).getString(ALIAS, null) ?: return null, Base64.NO_WRAP)

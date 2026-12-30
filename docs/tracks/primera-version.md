@@ -1,7 +1,7 @@
 ---
 title: Estado y decisiones
 status: active
-next: "Usarla y anotar casos reales; no agregar funciones por adelantado."
+next: "Con pedido del dueño: instalar los cambios sin publicar en su Xiaomi, limpiar recientes y ver si el micrófono vuelve; después publicar."
 ---
 
 # Estado · 0.3.0
@@ -15,6 +15,14 @@ next: "Usarla y anotar casos reales; no agregar funciones por adelantado."
 **Iconito:** tamaño y transparencia en reposo configurables. Grabando o con error se ve siempre opaco.
 
 **Verificado:** en emuladores Android 12 y 15, con Groq simulado, error y reintento, cancelar grabando y transcribiendo, salir de la app, pantalla apagada y contraseña; sólo en Android 15, sin conexión, silencio, reinicio con audio pendiente, girar y Groq real. En un teléfono con Android 12, uso real confirmado por su dueño.
+
+**Servicio detenido (sin publicar, posterior a la 0.3.0):** en un Xiaomi con Android 12, limpiar las apps recientes mató el proceso (`SwipeUpClean`) y, con el inicio automático denegado, Android dejó el servicio habilitado pero caído. En ese teléfono abrir la app no lo revivió: hay que apagarlo y prenderlo en Accesibilidad. La app no puede hacerlo sola sin un permiso que se da por ADB; no se pide.
+- La pantalla muestra arriba el estado real (`Dictado.conectado`, no la lista de Android): listo, con un campo para probar, o detenido, con los pasos.
+- Ya configurada, no queda en recientes. Límite: si se abren recientes desde la propia Fixvox, Android la muestra igual.
+- Si Groq rechazó la clave, al comprobarla o al dictar, no dice «listo» hasta guardar otra; sin conexión no se da por rechazada.
+- En Xiaomi avisa del inicio automático.
+- Verificado en emuladores Android 12 y 15: sin configurar, listo, caído, vuelta al reactivar, recientes y dictado con Groq simulado. El aviso de marca, sólo forzándolo. Falta el Xiaomi real: si con inicio automático sobrevive a la limpieza.
+- Para probar: `uiautomator` suspende los servicios de accesibilidad y falsea el estado; usar capturas. El estado caído se logra matando el proceso varias veces seguidas.
 
 **Distribución:** se recomienda el repositorio F-Droid propio, https://jpsala.github.io/fixvox-android/. Play Protect bloqueó el APK bajado con Chrome en un Android 12, por origen más accesibilidad; en ese mismo teléfono la instalación desde F-Droid funcionó, según su dueño. Falta comprobar una actualización por F-Droid y otros teléfonos.
 

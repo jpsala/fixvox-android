@@ -60,7 +60,7 @@ Las versiones nuevas aparecen en F-Droid. Al actualizar se conservan la clave y 
 - **F-Droid no encuentra Fixvox:** falta agregar el repositorio o todavía se está actualizando. Deslizá hacia abajo en F-Droid y buscá de nuevo.
 - **«App blocked to protect your device» (Play Protect):** en algunos teléfonos Google bloquea toda app que pida accesibilidad si se instala desde el navegador, un mensaje o el administrador de archivos. [Es una regla por origen y permiso](https://developers.google.com/android/play-protect/warning-dev-guidance), no un virus detectado. Instalala con F-Droid o desde una computadora, con la depuración USB activada: `adb install -r Fixvox.apk`.
 - **Android no deja activar la accesibilidad («ajuste restringido»):** en Android 13 o más nuevo, abrí la información de la app, tocá ⋮ y **Permitir ajustes restringidos**.
-- **El micrófono deja de aparecer:** algunos teléfonos, como los Xiaomi, cierran apps para ahorrar batería. En la información de la app elegí batería **Sin restricciones** y activá **Inicio automático**.
+- **El micrófono deja de aparecer:** algunos teléfonos, como los Xiaomi, cierran apps para ahorrar batería. Activá **Inicio automático** (Ajustes → Aplicaciones → Administrar aplicaciones → Inicio automático en segundo plano) y elegí batería **Sin restricciones** en la información de la app. Después, en Accesibilidad, apagá **Fixvox · dictado** y volvé a prenderlo: aunque figure activado, puede estar detenido.
 - **Una app de banco se queja:** algunas no aceptan ningún servicio de accesibilidad activo. Desactivalo mientras la usás.
 
 ## Privacidad

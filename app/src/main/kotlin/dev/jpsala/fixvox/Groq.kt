@@ -9,7 +9,8 @@ import java.net.URL
 
 /** Un pedido a Groq. El mensaje de [Falla] se le muestra a la persona. */
 class Groq(private val clave: String) {
-    class Falla(mensaje: String) : Exception(mensaje)
+    open class Falla(mensaje: String) : Exception(mensaje)
+    class Rechazo : Falla("Groq no aceptó la clave")
 
     @Volatile private var conexion: HttpURLConnection? = null
     @Volatile private var cancelado = false
@@ -55,7 +56,7 @@ class Groq(private val clave: String) {
             c.preparar()
             when (val codigo = c.responseCode) {
                 200 -> return c.inputStream.bufferedReader().use { it.readText() }
-                401, 403 -> throw Falla("Groq no aceptó la clave")
+                401, 403 -> throw Rechazo()
                 413 -> throw Falla("El audio es demasiado largo")
                 429 -> throw Falla("Llegaste al límite de Groq. Probá en un rato")
                 else -> throw Falla("Groq falló ($codigo)")
