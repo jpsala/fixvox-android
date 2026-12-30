@@ -39,7 +39,6 @@ class Dictado : AccessibilityService() {
     val enCurso get() = estado != Estado.LISTO
     /** Lo último que se escribió, tal cual entró. */
     @Volatile var ultimo: String? = null
-    private var oculto = false
     private var grabador: MediaRecorder? = null
     private var pedido: Groq? = null
     private var inicio = 0L
@@ -61,10 +60,9 @@ class Dictado : AccessibilityService() {
     }
 
     override fun onServiceConnected() {
-        burbuja = Burbuja(this, ::tocar, ::cerrar, ::ponerTeclado)
+        burbuja = Burbuja(this, ::tocar, ::cerrar, ::ponerBarra)
         registerReceiver(alApagar, IntentFilter(Intent.ACTION_SCREEN_OFF))
         cambiar(if (pendiente.exists()) Estado.FALLO else Estado.LISTO)
-        softKeyboardController.showMode = SHOW_MODE_AUTO // Por si quedó oculto de antes.
         actual = this
         conectado = true
         hilo.postDelayed(::soltarBarra, 1_500)
@@ -92,26 +90,16 @@ class Dictado : AccessibilityService() {
     override fun onInterrupt() = Unit
     override fun onConfigurationChanged(nueva: Configuration) { burbuja?.reubicar() }
 
-    private fun ponerTeclado(cual: Teclado) {
-        when (cual) {
-            Teclado.NORMAL -> {
-                ocultar(false)
-                // Android deja de esconderlo, pero no siempre lo vuelve a mostrar.
-                if (DIRECTO) avisar("Tocá el campo para ver el teclado") else campoActivo()?.performAction(AccessibilityNodeInfo.ACTION_CLICK)
-            }
-            Teclado.OCULTO -> ocultar(true)
-            Teclado.BARRA -> {
-                val barra = ComponentName(this, Barra::class.java)
-                val id = getSystemService(InputMethodManager::class.java).enabledInputMethodList.firstOrNull { it.component == barra }?.id
-                if (id == null) {
-                    avisar("Primero activá «Fixvox · barra» en la lista")
-                    startActivity(Intent(Settings.ACTION_INPUT_METHOD_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
-                    return
-                }
-                Settings.Secure.getString(contentResolver, Settings.Secure.DEFAULT_INPUT_METHOD)?.takeIf { it != id }?.let { Barra.recordar(this, it) }
-                if (!softKeyboardController.switchToInputMethod(id)) avisar("No se pudo poner la barra")
-            }
+    private fun ponerBarra() {
+        val barra = ComponentName(this, Barra::class.java)
+        val id = getSystemService(InputMethodManager::class.java).enabledInputMethodList.firstOrNull { it.component == barra }?.id
+        if (id == null) {
+            avisar("Primero activá «Fixvox · barra» en la lista")
+            startActivity(Intent(Settings.ACTION_INPUT_METHOD_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+            return
         }
+        Settings.Secure.getString(contentResolver, Settings.Secure.DEFAULT_INPUT_METHOD)?.takeIf { it != id }?.let { Barra.recordar(this, it) }
+        if (!softKeyboardController.switchToInputMethod(id)) avisar("No se pudo poner la barra")
     }
 
     /** Si Android cerró la app con la barra puesta, quedaría como el teclado de siempre. */
@@ -121,16 +109,6 @@ class Dictado : AccessibilityService() {
             Barra.previo(this)?.let { softKeyboardController.switchToInputMethod(it) }
         }
     }
-
-    private fun ocultar(si: Boolean) {
-        hilo.removeCallbacks(devolver)
-        if (!softKeyboardController.setShowMode(if (si) SHOW_MODE_HIDDEN else SHOW_MODE_AUTO) && si) return avisar("No se pudo ocultar el teclado")
-        oculto = si
-        burbuja?.tecladoOculto(si)
-    }
-
-    /** Fuera del campo, o en una contraseña, el teclado tiene que estar. */
-    private val devolver = Runnable { if (oculto && !enCampo()) ocultar(false) }
 
     fun tocar() {
         when (estado) {
@@ -324,10 +302,7 @@ class Dictado : AccessibilityService() {
     }
 
     private val ajustarVista = Runnable {
-        val campo = enCampo()
-        burbuja?.visible(Barra.actual?.aLaVista != true && (estado == Estado.GRABANDO || estado == Estado.TRANSCRIBIENDO || campo))
-        hilo.removeCallbacks(devolver)
-        if (oculto && !campo) hilo.postDelayed(devolver, 700)
+        burbuja?.visible(Barra.actual?.aLaVista != true && (estado == Estado.GRABANDO || estado == Estado.TRANSCRIBIENDO || enCampo()))
     }
 
     /** En Chrome el foco que informa Android es su contenedor: ahí vale el último campo que avisó, si sigue activo. */

@@ -62,6 +62,7 @@ class Barra : InputMethodService() {
                 startActivity(Intent(this, Ajustes::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
             }
         }
+        microfono?.setOnLongClickListener { volver(); true }
         tiempo = TextView(this).apply {
             setTextColor(0xFFFFFFFF.toInt()); textSize = 14f; gravity = Gravity.CENTER; visibility = View.GONE
             fila.addView(this, LinearLayout.LayoutParams(px(44), px(48)))
