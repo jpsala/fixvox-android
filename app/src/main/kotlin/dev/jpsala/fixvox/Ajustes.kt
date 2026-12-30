@@ -70,7 +70,7 @@ class Ajustes : Activity() {
         texto("2. Micrófono", true)
         microfono = boton("") {
             if (tieneMicrofono() || !shouldShowRequestPermissionRationale(Manifest.permission.RECORD_AUDIO) && yaPidio) {
-                startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:$packageName")))
+                abrirAparte(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:$packageName")))
             } else {
                 yaPidio = true
                 requestPermissions(arrayOf(Manifest.permission.RECORD_AUDIO), 1)
@@ -188,7 +188,9 @@ class Ajustes : Activity() {
     }
 
     private fun ver(v: View, si: Boolean) { v.visibility = if (si) View.VISIBLE else View.GONE }
-    private fun abrirAccesibilidad() = startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
+    private fun abrirAccesibilidad() = abrirAparte(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
+    /** En su propia tarea: si no, al salir desde ahí el ícono de Fixvox vuelve a abrir los ajustes de Android. */
+    private fun abrirAparte(i: Intent) = startActivity(i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
 
     private fun tieneMicrofono() = checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED
 

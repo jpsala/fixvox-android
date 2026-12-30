@@ -20,6 +20,7 @@ next: "Con pedido del dueño: instalar los cambios sin publicar en su Xiaomi, li
 - La pantalla muestra arriba el estado real (`Dictado.conectado`, no la lista de Android): listo, con un campo para probar, o detenido, con los pasos.
 - Ya configurada, no queda en recientes. Límite: si se abren recientes desde la propia Fixvox, Android la muestra igual.
 - Si Groq rechazó la clave, al comprobarla o al dictar, no dice «listo» hasta guardar otra; sin conexión no se da por rechazada.
+- Los ajustes de Android se abren en su propia tarea: antes, al salir desde ahí, el ícono de Fixvox los volvía a abrir.
 - En Xiaomi avisa del inicio automático.
 - Verificado en emuladores Android 12 y 15: sin configurar, listo, caído, vuelta al reactivar, recientes y dictado con Groq simulado. El aviso de marca, sólo forzándolo. Falta el Xiaomi real: si con inicio automático sobrevive a la limpieza.
 - Para probar: `uiautomator` suspende los servicios de accesibilidad y falsea el estado; usar capturas. El estado caído se logra matando el proceso varias veces seguidas.
