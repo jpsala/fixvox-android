@@ -68,7 +68,7 @@ class Ajustes : Activity() {
         texto("3. Teclado", true)
         texto("Activá «Fixvox Barra» en la lista de Android. Es un teclado de una fila: volver, deshacer dictado, micrófono, borrar y Enter.")
         teclado = boton("") { abrirAparte(Intent(Settings.ACTION_INPUT_METHOD_SETTINGS)) }
-        texto("Para ponerla mientras escribís, usá la tecla 🌐 de tu teclado o el botón de teclados de Android. Queda puesta hasta que toques ⌨ en la barra.")
+        texto("Para ponerla mientras escribís en Gboard, mantené apretada la barra espaciadora y elegí «Fixvox Barra». En otros teclados, usá la tecla 🌐. Queda puesta hasta que toques ⌨ en la barra.")
         boton("Elegir teclado ahora") { getSystemService(InputMethodManager::class.java).showInputMethodPicker() }
 
         // El margen va afuera: al achicarse, el ScrollView solo deja a la vista el campo activo.
